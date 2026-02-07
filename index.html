@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#ffd0ec;
+  font-family:Inter, sans-serif;
+}
+
+.card{
+  text-align:center;
+  max-width:420px;
+  width:90%;
+}
+
+/* Scene */
+.scene{
+  position:relative;
+  width:320px;
+  margin:auto;
+}
+
+.scene img{
+  width:100%;
+  border-radius:18px;
+}
+
+/* After image */
+.after{
+  position:absolute;
+  top:0;
+  left:0;
+  opacity:0;
+  transition:opacity .8s ease;
+}
+
+.show-after .after{ opacity:1; }
+
+/* Video overlay */
+.video{
+  position:absolute;
+  inset:0;
+  display:none;
+  border-radius:18px;
+  overflow:hidden;
+}
+
+.video video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* Tap zone */
+.tap{
+  position:absolute;
+  inset:0;
+  cursor:pointer;
+}
+
+/* Text */
+.hint{
+  margin-top:12px;
+  font-size:13px;
+  color:#555;
+}
+
+.text{
+  margin-top:26px;
+  font-family:"Playfair Display";
+  font-size:18px;
+  line-height:1.6;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.text.show{ opacity:1; }
+
+.small{
+  margin-top:10px;
+  font-size:13px;
+  color:#444;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.small.show{ opacity:1; }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="scene" id="scene">
+
+    <img src="./before.png">
+    <img src="./after.png" class="after">
+
+    <!-- Chocolate video -->
+    <div class="video" id="videoWrap">
+      <video id="video" preload="auto">
+        <source src="./chocolate.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="tap" id="tap"></div>
+  </div>
+
+  <div class="hint" id="hint">tap</div>
+
+  <div class="text" id="text">
+    sweet, right?<br>
+    yeah… that’s u.
+  </div>
+
+  <div class="small" id="small">
+    i knew you'd smile.
+  </div>
+
+</div>
+
+<audio id="bgm" loop>
+  <source src="./forest.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const tap = document.getElementById('tap');
+const scene = document.getElementById('scene');
+const videoWrap = document.getElementById('videoWrap');
+const video = document.getElementById('video');
+const text = document.getElementById('text');
+const small = document.getElementById('small');
+const hint = document.getElementById('hint');
+const bgm = document.getElementById('bgm');
+
+bgm.volume = 0.18;
+
+let done = false;
+
+tap.addEventListener('click', () => {
+  if(done) return;
+  done = true;
+
+  hint.style.display = "none";
+
+  /* Play chocolate video */
+  videoWrap.style.display = "block";
+  video.currentTime = 0;
+  video.play();
+
+  /* Music starts */
+  bgm.play();
+
+  /* When video ends → show after image */
+  video.onended = () => {
+    videoWrap.style.display = "none";
+    scene.classList.add("show-after");
+
+    setTimeout(()=> text.classList.add("show"), 500);
+    setTimeout(()=> small.classList.add("show"), 1100);
+  };
+});
+</script>
+
+</body>
+</html>
